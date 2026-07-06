@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TravelSmart – AI Budget Travel Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">Travel<span>Smart</span></div>
+  <div class="nav-tabs" id="navTabs">
+    <button class="nav-tab active" onclick="showSection('home', this)">🌍 Explore</button>
+    <button class="nav-tab" onclick="showSection('budget', this)">💰 Budget</button>
+    <button class="nav-tab" onclick="showSection('safety', this)">🛡️ Safety</button>
+    <button class="nav-tab" onclick="showSection('eco', this)">🌱 Sustainability</button>
+    <button class="nav-tab" onclick="showSection('itinerary', this)">🗺️ Itinerary</button>
+    <button class="nav-tab" onclick="showSection('account', this)">🔐 Account</button>
+  </div>
+</nav>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <button class="mobile-nav-btn active" onclick="showSection('home', this, true)"><span>🌍</span>Explore</button>
+  <button class="mobile-nav-btn" onclick="showSection('budget', this, true)"><span>💰</span>Budget</button>
+  <button class="mobile-nav-btn" onclick="showSection('safety', this, true)"><span>🛡️</span>Safety</button>
+  <button class="mobile-nav-btn" onclick="showSection('eco', this, true)"><span>🌱</span>Eco</button>
+  <button class="mobile-nav-btn" onclick="showSection('itinerary', this, true)"><span>🗺️</span>Itinerary</button>
+</div>
+
+<!-- FLOATING AI BUTTON -->
+<button class="ai-float-btn" onclick="toggleAIModal()">
+  <span class="ai-icon">🤖</span>
+</button>
+
+<!-- AI MODAL -->
+<div class="ai-modal-overlay" id="aiModalOverlay">
+  <div class="ai-modal" onclick="event.stopPropagation()">
+    <div class="ai-modal-header">
+      <h3>🤖 AI Travel Assistant</h3>
+      <button class="ai-modal-close" onclick="toggleAIModal()">×</button>
+    </div>
+    <div class="ai-modal-content">
+      <div class="pill-wrap" id="suggestionPills"></div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="chat-msg">
+          <div class="chat-avatar ai">AI</div>
+          <div class="chat-bubble ai">Hi! I'm your AI travel companion 🌍 Ask me about any destination and I'll give you combined <strong>budget, safety, and sustainability</strong> insights to help you plan smarter!</div>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input class="chat-input" id="chatInput" placeholder="e.g. Is Bali safe and eco-friendly on $50/day?" onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="chat-send" id="chatSendBtn" onclick="sendChat()">Send →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div id="section-home" class="section active">
+  <div class="hero">
+    <div class="hero-badge">✦ AI-Powered Travel Planning</div>
+    <h1>Budget. Safety. Sustainability.<br><em>All in one platform.</em></h1>
+    <p>Stop juggling multiple apps. Get personalized budget estimates, real-time safety scores, and sustainability ratings — powered by AI.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="toggleAIModal()">🤖 Ask AI Assistant</button>
+      <button class="btn btn-secondary" onclick="showSection('budget', document.querySelectorAll('.nav-tab')[1])">💰 Plan Budget</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num">3-in-1</div><div class="stat-label">Budget+Safety+Eco</div></div>
+      <div class="stat"><div class="stat-num">AI</div><div class="stat-label">Powered Insights</div></div>
+      <div class="stat"><div class="stat-num">NLP</div><div class="stat-label">Chat Assistant</div></div>
+      <div class="stat"><div class="stat-num">Real-time</div><div class="stat-label">Data Scoring</div></div>
+    </div>
+    <div class="section-header">
+      <h2>✈️ Popular Destinations</h2>
+      <p style="color:var(--ink2)">Click a destination to explore its budget, safety, and sustainability scores.</p>
+    </div>
+    <div class="dest-toolbar">
+      <div class="dest-search">
+        <span>⌕</span>
+        <input id="destSearch" type="search" placeholder="Search city, country, or vibe" aria-label="Search destinations" oninput="renderDestinations()">
+      </div>
+      <select class="form-select dest-select" id="budgetFilter" aria-label="Filter by budget" onchange="renderDestinations()">
+        <option value="all">All budgets</option>
+        <option value="Low">Low budget</option>
+        <option value="Medium">Medium budget</option>
+        <option value="High">High budget</option>
+      </select>
+      <select class="form-select dest-select" id="sortDest" aria-label="Sort destinations" onchange="renderDestinations()">
+        <option value="featured">Featured</option>
+        <option value="safety">Safest first</option>
+        <option value="eco">Most sustainable</option>
+        <option value="budget">Budget friendly</option>
+      </select>
+    </div>
+    <div class="dest-results" id="destResults"></div>
+    <div class="dest-grid" id="destGrid"></div>
+  </div>
+</div>
+
+<!-- ===== BUDGET ===== -->
+<div id="section-budget" class="section">
+  <div class="content" style="margin-top:32px">
+    <div class="section-header">
+      <h2>💰 Budget Planner</h2>
+      <p>Estimate your travel costs across flights, accommodation, food, and activities.</p>
+    </div>
+    <div class="budget-total">
+      <div>
+        <div class="budget-total-label">ESTIMATED TOTAL</div>
+        <div class="budget-total-amount" id="totalAmount">$1,060</div>
+        <div class="budget-total-sub" id="totalSub">$76/day · 14 days</div>
+      </div>
+      <div style="text-align:center">
+        <svg id="budgetRing" width="76" height="76" viewBox="0 0 76 76" style="transform:rotate(-90deg)">
+          <circle cx="38" cy="38" r="30" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="7"/>
+          <circle id="budgetRingFill" cx="38" cy="38" r="30" fill="none" stroke="rgba(255,255,255,0.85)" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="94"/>
+        </svg>
+        <div style="font-size:0.65rem;opacity:0.7;margin-top:3px">of $3,000 target</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">📊 Adjust Categories</div>
+        <div class="form-group">
+          <label class="form-label">Trip Duration: <span id="daysLabel">14</span> days</label>
+          <input type="range" min="3" max="60" value="14" id="daysRange" oninput="updateBudget()">
+        </div>
+        <div id="categorySliders"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">🧾 Cost Breakdown</div>
+        <div id="expenseBreakdown"></div>
+        <div style="margin-top:18px;padding:14px;background:var(--surface2);border-radius:10px">
+          <div style="font-size:0.78rem;color:var(--ink2);margin-bottom:8px;font-weight:600">💡 Budget Tip</div>
+          <div id="budgetTip" class="alert alert-info" style="margin-bottom:14px"></div>
+          <div style="font-size:0.78rem;color:var(--ink2);margin-bottom:8px;font-weight:600">📌 Suggested Plan</div>
+          <div id="budgetSuggestion" class="alert alert-info" style="margin-bottom:0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SAFETY ===== -->
+<div id="section-safety" class="section">
+  <div class="content" style="margin-top:32px">
+    <div class="section-header">
+      <h2>🛡️ Safety Scoring</h2>
+      <p>Evaluate destination safety across crime rates, health risks, and travel advisories.</p>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Select Destination</label>
+        <select class="form-select" id="safetyDestSelect" onchange="updateSafety()"></select>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="score-card">
+        <div class="score-label">OVERALL SAFETY SCORE</div>
+        <div class="score-value" id="safetyScore">82</div>
+        <div id="safetyTag"></div>
+        <div class="score-bar"><div class="score-bar-fill" id="safetyBarFill" style="width:82%;background:var(--accent)"></div></div>
+        <div class="score-desc" id="safetyDesc" style="margin-top:10px"></div>
+      </div>
+      <div class="card" style="box-shadow:none">
+        <div class="card-title">📋 Safety Breakdown</div>
+        <div id="safetyBreakdown"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="safetyTipsTitle">💡 Safety Tips</div>
+      <div class="grid-2">
+        <div>
+          <div style="font-weight:600;font-size:0.82rem;margin-bottom:8px;color:var(--accent)">✅ Recommended</div>
+          <div id="safetyDo"></div>
+        </div>
+        <div>
+          <div style="font-weight:600;font-size:0.82rem;margin-bottom:8px;color:var(--warn)">⚠️ Watch Out</div>
+          <div id="safetyDont"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SUSTAINABILITY ===== -->
+<div id="section-eco" class="section">
+  <div class="content" style="margin-top:32px">
+    <div class="section-header">
+      <h2>🌱 Sustainability Scoring</h2>
+      <p>Estimate your environmental impact across transport emissions, accommodation type, and activity footprint.</p>
+    </div>
+    <div class="grid-2" style="margin-bottom:20px">
+      <div class="card" style="box-shadow:none">
+        <div class="form-group">
+          <label class="form-label">Destination</label>
+          <select class="form-select" id="ecoDestSelect" onchange="updateEco()"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Primary Transport</label>
+          <select class="form-select" id="ecoTransport" onchange="updateEco()">
+            <option value="flight">✈️ Flight</option>
+            <option value="train">🚆 Train</option>
+            <option value="bus">🚌 Bus / Coach</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Accommodation Type</label>
+          <select class="form-select" id="ecoAccom" onchange="updateEco()">
+            <option value="hotel">🏨 Standard Hotel</option>
+            <option value="hostel">🛏️ Hostel / Guesthouse</option>
+            <option value="ecolodge">🌿 Eco-Lodge / Sustainable</option>
+            <option value="camping">⛺ Camping</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trip Duration: <span id="ecoDaysLabel">14</span> days</label>
+          <input type="range" min="3" max="60" value="14" id="ecoDaysRange" oninput="updateEco()">
+        </div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">SUSTAINABILITY SCORE</div>
+        <div class="score-value" id="ecoScore" style="color:var(--accent)">74</div>
+        <div id="ecoTag"></div>
+        <div class="score-bar"><div class="score-bar-fill" id="ecoBarFill" style="width:74%;background:var(--accent)"></div></div>
+        <div style="margin-top:14px;padding:12px;background:var(--surface2);border-radius:10px">
+          <div style="font-size:0.78rem;font-weight:700;margin-bottom:3px">🌍 Carbon Footprint</div>
+          <div id="carbonAmount" style="font-size:1.4rem;font-weight:700;color:var(--accent)">890 kg CO₂</div>
+          <div id="carbonTrees" style="font-size:0.78rem;color:var(--ink2)">≈ 41 trees to offset</div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-title">🌿 Eco-Factor Breakdown</div>
+      <div id="ecoBreakdown"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">♻️ Sustainable Travel Tips</div>
+      <div class="grid-3" id="ecoTips"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ITINERARY (NEW — aligns with Objectives 1 & 5) ===== -->
+<div id="section-itinerary" class="section">
+  <div class="content" style="margin-top:32px">
+    <div class="section-header">
+      <h2>🗺️ AI Itinerary Planner</h2>
+      <p>Get a personalized day-by-day itinerary optimized across budget, safety, and sustainability — per your travel priorities.</p>
+    </div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Destination</label>
+          <select class="form-select" id="itinDestSelect"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Trip Duration: <span id="itinDaysLabel">5</span> days</label>
+          <input type="range" min="1" max="14" value="5" id="itinDaysRange" oninput="document.getElementById('itinDaysLabel').textContent=this.value">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Budget Style</label>
+          <select class="form-select" id="itinBudgetStyle">
+            <option value="backpacker">🎒 Backpacker (Ultra-budget)</option>
+            <option value="budget" selected>💰 Budget-conscious</option>
+            <option value="mid">🏨 Mid-range</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Optimization Priority</label>
+          <select class="form-select" id="itinPriority">
+            <option value="balanced">⚖️ Balanced (Budget + Safety + Eco)</option>
+            <option value="budget">💰 Minimize Cost</option>
+            <option value="safety">🛡️ Maximize Safety</option>
+            <option value="eco">🌱 Minimize Carbon Footprint</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="generateItinerary()">🗺️ Generate Itinerary</button>
+    </div>
+    <div id="itineraryOutput"></div>
+  </div>
+</div>
+
+<!-- ===== ACCOUNT ===== -->
+<div id="section-account" class="section">
+  <div class="content" style="margin-top:32px">
+    <div class="section-header">
+      <h2>🔐 Account</h2>
+      <p>Register or login to save your travel plans and pick up where you left off.</p>
+    </div>
+    <div class="card">
+      <div class="account-toggle">
+        <button class="btn btn-secondary active" id="accountLoginBtn" onclick="toggleAccountMode('login')">Login</button>
+        <button class="btn btn-secondary" id="accountRegisterBtn" onclick="toggleAccountMode('register')">Register</button>
+      </div>
+      <div id="accountFormHolder"></div>
+      <div id="accountMessage" class="account-message" style="display:none"></div>
+      <div class="account-notice">
+        ⚠️ <strong>Future Phase Feature:</strong> User account functionality (login, registration, saved trips) is planned for Phase 2 of development. Authentication and data persistence will be implemented using Node.js/Express and PostgreSQL in the full system build.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+</body>
+</html>
